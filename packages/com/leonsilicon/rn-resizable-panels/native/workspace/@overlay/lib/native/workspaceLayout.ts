@@ -72,3 +72,20 @@ export type TabListOverflowState = {
   hidden: string[];
   hiddenOrClipped: string[];
 };
+
+let nextId = 0;
+
+export function getNativeWorkspaceIdBytes() {
+  const bytes = new Uint8Array(16);
+  if (globalThis.crypto?.getRandomValues) {
+    return globalThis.crypto.getRandomValues(bytes);
+  }
+
+  // Workspace node ids identify layout entries and do not carry authority.
+  // Preserve their hex encoding on React Native runtimes without Web Crypto.
+  for (let index = 0; index < 12; index++) {
+    bytes[index] = Math.floor(Math.random() * 256);
+  }
+  new DataView(bytes.buffer).setUint32(12, nextId++);
+  return bytes;
+}

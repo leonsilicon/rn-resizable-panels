@@ -48,8 +48,10 @@ function gridLayout(nodes) {
 try {
   let nodes = snapshot("Initial Grid");
   const initial = gridLayout(nodes);
-  assert.deepEqual(initial, [50, 50, 50, 50]);
-  find(nodes, "label", "Resize columns");
+  assert.deepEqual(initial, [35, 65, 50, 50]);
+  assert.ok(
+    find(nodes, "label", "Resize columns").actions.includes("increment")
+  );
   find(nodes, "label", "Resize rows");
   const upper = bounds(nodes, "grid-cell-a");
   const lower = bounds(nodes, "grid-cell-c");
@@ -57,7 +59,7 @@ try {
   // gutter 3 points of gap. Locate their intersection from measured cells.
   const boundaryX = upper.x + upper.width + 6;
   const boundaryY = (upper.y + upper.height + lower.y) / 2;
-  pan(boundaryX, boundaryY, 45, -45);
+  pan(boundaryX, boundaryY, 100, -45);
   nodes = snapshot("Gridline intersection drag");
   const moved = gridLayout(nodes);
   assert.ok(
@@ -105,7 +107,84 @@ try {
     find(nodes, "identifier", "workspace-change").label,
     /^move user /
   );
+  const selectedTab = find(nodes, "identifier", "workspace-tab-alpha");
+  assert.equal(selectedTab.selected, true);
+  assert.ok(selectedTab.actions.includes("close"));
+  const gamma = bounds(nodes, "workspace-tab-gamma");
+  pan(
+    selectedTab.rect.x + selectedTab.rect.width / 3,
+    selectedTab.rect.y + selectedTab.rect.height / 2,
+    gamma.x + 4 - selectedTab.rect.x - selectedTab.rect.width / 3,
+    0
+  );
+  nodes = snapshot("Tabs reordered by drag");
+  assert.ok(
+    bounds(nodes, "workspace-tab-alpha").x <
+      bounds(nodes, "workspace-tab-gamma").x
+  );
 
+  const splitLeft = bounds(nodes, "workspace-tabset-left");
+  const splitRight = bounds(nodes, "workspace-tabset-right");
+  pan(
+    (splitLeft.x + splitLeft.width + splitRight.x) / 2,
+    splitLeft.y + splitLeft.height / 2,
+    100,
+    0
+  );
+  nodes = snapshot("Workspace split resized");
+  assert.ok(bounds(nodes, "workspace-tabset-left").width > splitLeft.width);
+  assert.match(
+    find(nodes, "identifier", "workspace-change").label,
+    /^resize user /
+  );
+
+  press(nodes, "Reset workspace");
+  nodes = snapshot("Workspace reset");
+  press(nodes, "Float Alpha");
+  nodes = snapshot("Floating Alpha");
+  const floating = nodes.find((node) =>
+    node.identifier?.startsWith("workspace-floating-")
+  );
+  assert.ok(floating, "No floating tabset frame");
+  const floatId = floating.identifier.slice("workspace-floating-".length);
+  const handle = nodes.find(
+    (node) =>
+      node.label === "Move tabset" &&
+      node.rect.x >= floating.rect.x &&
+      node.rect.x < floating.rect.x + floating.rect.width &&
+      Math.abs(node.rect.y - floating.rect.y) < 8
+  );
+  assert.ok(handle, "No floating tabset drag handle");
+  pan(
+    handle.rect.x + handle.rect.width / 2,
+    handle.rect.y + handle.rect.height / 2,
+    24,
+    30
+  );
+  nodes = snapshot("Floating tabset moved");
+  const movedFloating = bounds(nodes, floating.identifier);
+  assert.ok(
+    movedFloating.x > floating.rect.x && movedFloating.y > floating.rect.y
+  );
+  assert.match(
+    find(nodes, "identifier", "workspace-change").label,
+    /^move user /
+  );
+  const resize = find(nodes, "label", `Resize ${floatId} bottom-right`).rect;
+  pan(resize.x + resize.width / 2, resize.y + resize.height / 2, 36, 33);
+  nodes = snapshot("Floating tabset resized");
+  const resizedFloating = bounds(nodes, floating.identifier);
+  assert.ok(
+    resizedFloating.width > movedFloating.width &&
+      resizedFloating.height > movedFloating.height
+  );
+  assert.match(
+    find(nodes, "identifier", "workspace-change").label,
+    /^resize user /
+  );
+
+  press(nodes, "Reset workspace");
+  nodes = snapshot("Workspace before popout");
   press(nodes, "Open native popout");
   nodes = snapshot("Native popout surface");
   find(nodes, "label", "Popout in detached");

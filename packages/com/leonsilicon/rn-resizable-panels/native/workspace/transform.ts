@@ -752,6 +752,16 @@ import { WorkspaceContext } from "../contexts/WorkspaceContext";`);
         "function isRightToLeft(element: Parameters<typeof getWorkspaceDirection>[0]) { return getWorkspaceDirection(element); }"
       );
       break;
+    case "createId.ts":
+      imports(
+        'import { getNativeWorkspaceIdBytes } from "../../native/workspaceLayout";'
+      );
+      edit(
+        "call_expression",
+        "crypto.getRandomValues(new Uint8Array(16))",
+        "getNativeWorkspaceIdBytes()"
+      );
+      break;
     case "getDropRegion.ts":
       imports(
         'import type { NativeRect as DOMRect } from "../../native/layout";'

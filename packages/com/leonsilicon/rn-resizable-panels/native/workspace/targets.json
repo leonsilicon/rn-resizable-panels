@@ -17,6 +17,7 @@
     "lib/workspace/hooks/useKeyboardMove.ts",
     "lib/workspace/hooks/useFloatingTabsetGesture.ts",
     "lib/workspace/hooks/usePopoutWindows.tsx",
+    "lib/workspace/models/createId.ts",
     "lib/workspace/utils/createTabsetElementRegistry.ts",
     "lib/workspace/utils/getDefaultFloatingRect.ts",
     "lib/workspace/utils/getDropRegion.ts",

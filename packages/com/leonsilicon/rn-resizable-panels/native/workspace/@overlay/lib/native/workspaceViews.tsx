@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -549,51 +550,65 @@ export function NativeFloatingTabsets({
         tabset,
         getTabsetState(workspace, tabset)
       ];
+      const box: ViewStyle = {
+        position: "absolute",
+        left: rect.x,
+        top: rect.y,
+        width: tabset.collapsed && vertical ? 40 : rect.width,
+        height: tabset.collapsed && !vertical ? 36 : rect.height
+      };
       return (
-        <View
-          key={tabset.id}
-          testID={`workspace-floating-${tabset.id}`}
-          onTouchStart={(event) => {
-            const { pageX, pageY } = event.nativeEvent;
-            floatingPress.coveredTabsetId = floating
-              .slice(floating.indexOf(tabset) + 1)
-              .some((above) => {
-                const view = workspace.tabsetElements.get(above.id)?.tabset;
-                return view && containsPoint(getNativeRect(view), pageX, pageY);
-              })
-              ? tabset.id
-              : undefined;
-            updateModel("raise", true, (model) =>
-              raiseFloatingTabset(model, tabset.id)
-            );
-          }}
-          style={[
-            resolveElementValue(styles?.floatingTabset, args),
-            {
-              position: "absolute",
-              left: rect.x,
-              top: rect.y,
-              zIndex,
-              width: tabset.collapsed && vertical ? 40 : rect.width,
-              height: tabset.collapsed && !vertical ? 36 : rect.height
-            }
-          ]}
-        >
-          <TabsetSlot tabset={tabset} />
-          {!disabled &&
-            edges.map((edge) => (
-              <View
-                key={edge}
-                accessible
-                accessibilityRole="adjustable"
-                accessibilityLabel={`Resize ${tabset.id} ${edge}`}
-                onTouchStart={(event) =>
-                  startFloatingGesture(tabset.id, edge, event)
-                }
-                style={floatingHandleStyle(edge)}
-              />
-            ))}
-        </View>
+        <Fragment key={tabset.id}>
+          <View
+            testID={`workspace-floating-${tabset.id}`}
+            onTouchStart={(event) => {
+              const { pageX, pageY } = event.nativeEvent;
+              floatingPress.coveredTabsetId = floating
+                .slice(floating.indexOf(tabset) + 1)
+                .some((above) => {
+                  const view = workspace.tabsetElements.get(above.id)?.tabset;
+                  return (
+                    view && containsPoint(getNativeRect(view), pageX, pageY)
+                  );
+                })
+                ? tabset.id
+                : undefined;
+              updateModel("raise", true, (model) =>
+                raiseFloatingTabset(model, tabset.id)
+              );
+            }}
+            style={[
+              resolveElementValue(styles?.floatingTabset, args),
+              box,
+              { zIndex }
+            ]}
+          >
+            <TabsetSlot tabset={tabset} />
+          </View>
+          {/* Resize handles sit above the stable tab content layer for this frame. */}
+          {!disabled && !tabset.disableDrag && (
+            <View
+              pointerEvents="box-none"
+              style={[box, { zIndex: zIndex + 2 }]}
+            >
+              {edges.map((edge) => (
+                <View
+                  key={edge}
+                  accessible
+                  accessibilityRole="adjustable"
+                  accessibilityLabel={`Resize ${tabset.id} ${edge}`}
+                  onTouchStart={(event) =>
+                    startFloatingGesture(tabset.id, edge, event)
+                  }
+                  style={[
+                    floatingHandleStyle(edge),
+                    resolveElementValue(styles?.floatingResizeHandle, args)
+                  ]}
+                />
+              ))}
+            </View>
+          )}
+        </Fragment>
       );
     });
 }
