@@ -2,3 +2,12 @@ packages:
   - integrations/*
   - lib/*
   - src/*
+  - packages/com/leonsilicon/rn-resizable-panels/*
+  - packages/com/leonsilicon/rn-resizable-panels/native/*
+  - npm/rn-resizable-panels
+
+onlyBuiltDependencies:
+  - codemod
+  - esbuild
+  - sharp
+  - unrs-resolver

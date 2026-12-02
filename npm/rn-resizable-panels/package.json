@@ -1,0 +1,63 @@
+{
+  "name": "rn-resizable-panels",
+  "version": "4.27.0",
+  "description": "Resizable panel groups, grids and workspaces for React and React Native",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brian Vaughn <brian.david.vaughn@gmail.com> (https://github.com/bvaughn/)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leonsilicon/rn-resizable-panels.git",
+    "directory": "npm/rn-resizable-panels"
+  },
+  "main": "./dist/web-cjs/index.cjs",
+  "module": "./dist/web/index.js",
+  "react-native": "./dist/native/index.js",
+  "types": "./dist/web/types/index.d.ts",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/types/index.d.ts",
+        "default": "./dist/native/index.js"
+      },
+      "react-server": {
+        "types": "./dist/web/types/index.d.ts",
+        "default": "./dist/web/index.js"
+      },
+      "browser": {
+        "types": "./dist/web/types/index.d.ts",
+        "default": "./dist/web/index.js"
+      },
+      "import": {
+        "types": "./dist/web/types/index.d.ts",
+        "default": "./dist/web/index.node.js"
+      },
+      "require": {
+        "types": "./dist/web-cjs/types/index.d.ts",
+        "default": "./dist/web-cjs/index.cjs"
+      },
+      "default": "./dist/web/index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@types/react": "^18.2.6 || ^19.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "react-native": ">=0.83 <1"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}

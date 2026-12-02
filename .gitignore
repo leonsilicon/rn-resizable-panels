@@ -27,3 +27,7 @@ integrations/tests/test-results
 
 integrations/*/dist
 *.tsbuildinfo
+/npm/rn-resizable-panels/dist
+/npm/rn-resizable-panels/*.tgz
+/npm/rn-resizable-panels/.dist-lock/
+/packages/com/leonsilicon/rn-resizable-panels/build/.stage-*/

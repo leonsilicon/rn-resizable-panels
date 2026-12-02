@@ -1,0 +1,34 @@
+{
+  "name": "@-/com.leonsilicon.rn-resizable-panels.build",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#build": "./build.ts",
+    "#compile": "./-compile.ts",
+    "#native": "./-native.ts",
+    "#snapshot": "./snapshot.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "build": "node ./__build.ts",
+    "stage-native": "node ./__stage.ts native",
+    "stage-web": "node ./__stage.ts web",
+    "test": "node --test ./package.node-test.ts"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3",
+    "@types/node": "24.2.0",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "codemod": "1.18.7",
+    "csstype": "3.2.3",
+    "esbuild": "0.27.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.83.1",
+    "typescript": "5.9.3"
+  }
+}
