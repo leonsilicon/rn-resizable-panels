@@ -5,12 +5,14 @@ This Expo app imports the contents of the package tarball via the public `rn-res
 ```sh
 pnpm port:build
 fixture=$(mktemp -d)
-cp fixtures/native/{App.tsx,app.json,index.js,package.json} "$fixture/"
+cp fixtures/native/{App.tsx,app.json,index.js,package.json,with-ios-scene.cjs} "$fixture/"
 pnpm -C npm/rn-resizable-panels pack --pack-destination "$fixture"
 cd "$fixture"
 npm install
 stim ios --slot grid-workspace
 ```
+
+The fixture's Expo config plugin gives the generated iOS app a UIKit scene on iOS 27.
 
 Use the simulator and agent-device state directory reported by Stim. Record the accessibility tree with `agent-device snapshot -i --actions` and use a coordinate swipe or `agent-device gesture drag` for native touch interactions. The scene updates observable labels from the actual package callbacks.
 
