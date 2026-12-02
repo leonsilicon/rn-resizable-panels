@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Resizable Panels QA",
+    "slug": "resizable-panels-qa",
+    "version": "1.0.0",
+    "ios": { "bundleIdentifier": "com.leonsilicon.resizable-panels-qa" },
+    "android": { "package": "com.leonsilicon.resizable_panels_qa" }
+  }
+}

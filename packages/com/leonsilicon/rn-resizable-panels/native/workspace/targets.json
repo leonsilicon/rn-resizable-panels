@@ -1,0 +1,36 @@
+{
+  "targets": [
+    "lib/workspace/types.ts",
+    "lib/workspace/components/Workspace.tsx",
+    "lib/workspace/components/SplitView.tsx",
+    "lib/workspace/components/Tab.tsx",
+    "lib/workspace/components/TabContent.tsx",
+    "lib/workspace/components/TabsetView.tsx",
+    "lib/workspace/components/TabsetSlot.tsx",
+    "lib/workspace/components/TabCloseButton.tsx",
+    "lib/workspace/components/TabsetCollapseButton.tsx",
+    "lib/workspace/components/TabsetDragHandle.tsx",
+    "lib/workspace/components/TabsetMaximizeButton.tsx",
+    "lib/workspace/contexts/WorkspaceContext.ts",
+    "lib/workspace/contexts/TabsetContext.ts",
+    "lib/workspace/contexts/TabListContext.ts",
+    "lib/workspace/hooks/useKeyboardMove.ts",
+    "lib/workspace/hooks/useFloatingTabsetGesture.ts",
+    "lib/workspace/hooks/usePopoutWindows.tsx",
+    "lib/workspace/utils/createTabsetElementRegistry.ts",
+    "lib/workspace/utils/getDefaultFloatingRect.ts",
+    "lib/workspace/utils/getDropRegion.ts",
+    "lib/workspace/utils/getHiddenTabIds.ts",
+    "lib/workspace/utils/isRightToLeft.ts",
+    "lib/workspace/utils/measureAddedTabsetSize.ts",
+    "lib/workspace/utils/measureSplitSizes.ts",
+    "lib/workspace/utils/resolveStatefulProps.ts",
+    "lib/workspace/utils/sizeToPixels.ts"
+  ],
+  "overlays": {
+    "lib/native/workspaceLayout.ts": "@overlay/lib/native/workspaceLayout.ts",
+    "lib/native/workspaceGestures.ts": "@overlay/lib/native/workspaceGestures.ts",
+    "lib/native/workspaceViews.tsx": "@overlay/lib/native/workspaceViews.tsx",
+    "lib/native/workspacePopout.tsx": "@overlay/lib/native/workspacePopout.tsx"
+  }
+}

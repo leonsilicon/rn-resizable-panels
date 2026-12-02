@@ -1,0 +1,15 @@
+{
+  "name": "@-/com.leonsilicon.rn-resizable-panels.native.workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#transform": "./transform.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3"
+  }
+}

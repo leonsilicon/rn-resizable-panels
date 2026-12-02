@@ -1,0 +1,18 @@
+{
+  "targets": [
+    "lib/grid/types.ts",
+    "lib/grid/components/Cell.tsx",
+    "lib/grid/components/Grid.tsx",
+    "lib/grid/components/Gridline.tsx",
+    "lib/grid/hooks/useDefaultGridLayout.ts",
+    "lib/grid/utils/calculateGridHitRegions.ts",
+    "lib/grid/utils/measureGridAxis.ts",
+    "lib/grid/utils/segmentToRect.ts",
+    "lib/grid/utils/setRectCrossRange.ts",
+    "lib/grid/utils/getRectSegment.ts",
+    "lib/grid/utils/excludeSpanningCells.ts"
+  ],
+  "overlays": {
+    "lib/native/gridLayout.ts": "@overlay/lib/native/gridLayout.ts"
+  }
+}
