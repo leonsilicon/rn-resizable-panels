@@ -4,15 +4,22 @@ React and React Native resizable panel groups, grids and workspaces. The web
 entry preserves the [react-resizable-panels API](https://github.com/bvaughn/react-resizable-panels/tree/afcd60a8f3e0b96acb046a5a11a40f8e0e028911#readme)
 from version 4.27.0.
 
+## React Native example
+
 ```tsx
+import { Text } from "react-native";
 import { Group, Panel, Separator } from "rn-resizable-panels";
 
 export function SplitView() {
   return (
     <Group orientation="horizontal">
-      <Panel defaultSize="40%">First panel</Panel>
+      <Panel defaultSize="40%">
+        <Text>First panel</Text>
+      </Panel>
       <Separator />
-      <Panel>Second panel</Panel>
+      <Panel>
+        <Text>Second panel</Text>
+      </Panel>
     </Group>
   );
 }

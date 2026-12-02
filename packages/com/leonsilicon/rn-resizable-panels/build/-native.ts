@@ -97,6 +97,8 @@ export function transformNative(
           path.endsWith(".tsx") ? "tsx" : "typescript",
           "--target",
           file,
+          "--max-threads",
+          "1",
           "--param",
           `dist=${stage}`,
           "--param",
@@ -126,6 +128,7 @@ export function transformNative(
       }
     }
   }
+  return [...used.keys()].sort();
 }
 
 function safePath(path: string) {

@@ -1,2 +1,2 @@
 export { buildPackage, stageSource } from "#build";
-export { upstream, writeSnapshot } from "#snapshot";
+export { upstream, workspace, writeSnapshot } from "#snapshot";

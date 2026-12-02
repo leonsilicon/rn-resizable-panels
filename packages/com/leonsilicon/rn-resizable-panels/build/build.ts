@@ -50,10 +50,14 @@ export async function buildPackage({ webOnly = false } = {}) {
     const dist = join(stage, "dist");
     await compile("web", webSource, dist, names);
 
+    let nativeSourceFiles: Record<string, string> | undefined;
     if (!webOnly) {
       const nativeSource = join(stage, "native");
       cpSync(webSource, nativeSource, { recursive: true });
-      transformNative(nativeSource);
+      const changed = transformNative(nativeSource);
+      nativeSourceFiles = Object.fromEntries(
+        changed.map((file) => [file, sha256(join(nativeSource, file))])
+      );
       await compile("native", nativeSource, dist, names);
     }
     writeFileSync(
@@ -61,9 +65,7 @@ export async function buildPackage({ webOnly = false } = {}) {
       JSON.stringify(
         {
           upstream,
-          upstreamLockSha256: createHash("sha256")
-            .update(readFileSync(join(webSource, "pnpm-lock.yaml")))
-            .digest("hex"),
+          upstreamLockSha256: sha256(join(webSource, "pnpm-lock.yaml")),
           tools: {
             codemod: "1.18.7",
             jssgTypes: "1.6.3",
@@ -80,6 +82,7 @@ export async function buildPackage({ webOnly = false } = {}) {
             }
           ],
           entry: "lib/index.ts",
+          nativeSourceFiles,
           exports: names,
           targets: webOnly ? ["web", "web-cjs"] : ["native", "web", "web-cjs"]
         },
@@ -97,6 +100,10 @@ export async function buildPackage({ webOnly = false } = {}) {
   }
 }
 
+function sha256(file: string) {
+  return createHash("sha256").update(readFileSync(file)).digest("hex");
+}
+
 export function stageSource(
   platform: "web" | "native",
   destination: string,
@@ -111,11 +118,14 @@ export function stageSource(
     writeSnapshot(stage, pinnedLibraryFiles());
     if (platform === "native") transformNative(stage, selection);
     mkdirSync(output, { recursive: true });
-    cpSync(join(stage, "lib"), output, {
-      recursive: true,
-      errorOnExist: true,
-      force: false
-    });
+    const lib = join(stage, "lib");
+    for (const entry of readdirSync(lib)) {
+      cpSync(join(lib, entry), join(output, entry), {
+        recursive: true,
+        errorOnExist: true,
+        force: false
+      });
+    }
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

@@ -1,13 +1,47 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  globSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parse, stringify } from "yaml";
+import { stageSource } from "#build";
 import { upstream, workspace } from "#snapshot";
 
+const publicPackage = join(workspace, "npm/rn-resizable-panels");
+const archive = `rn-resizable-panels-${upstream.version}.tgz`;
+
+test("web staging accepts both absent and empty destinations", () => {
+  const directory = mkdtempSync(join(tmpdir(), "rn-resizable-panels-staging-"));
+  const existing = join(directory, "empty");
+  const absent = join(directory, "absent");
+  try {
+    mkdirSync(existing);
+    stageSource("web", existing);
+    stageSource("web", absent);
+    const original = execFileSync(
+      "git",
+      ["show", `${upstream.revision}:lib/index.ts`],
+      { cwd: workspace }
+    );
+    assert.deepEqual(readFileSync(join(existing, "index.ts")), original);
+    assert.deepEqual(readFileSync(join(absent, "index.ts")), original);
+    assert.deepEqual(globSync("**/*.test.*", { cwd: existing }), []);
+    assert.throws(() => stageSource("web", existing), /must be empty/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("a clean consumer resolves the packed entrypoints and type declarations", () => {
-  const publicPackage = join(workspace, "npm/rn-resizable-panels");
   const sourceLicense = readFileSync(join(publicPackage, "LICENSE.md"));
   const sourceProvenance = readFileSync(
     join(publicPackage, "dist/provenance.json")
@@ -21,7 +55,6 @@ test("a clean consumer resolves the packed entrypoints and type declarations", (
   const directory = mkdtempSync(
     join(tmpdir(), "rn-resizable-panels-consumer-")
   );
-  const archive = `rn-resizable-panels-${upstream.version}.tgz`;
 
   try {
     run("pnpm", ["pack", "--pack-destination", directory], publicPackage);
@@ -75,7 +108,7 @@ test("a clean consumer resolves the packed entrypoints and type declarations", (
 
       const require = createRequire(import.meta.url);
       const commonJS = require("rn-resizable-panels");
-      assert.match(import.meta.resolve("rn-resizable-panels"), /dist\\/web\\/index\\.node\\.js$/);
+      assert.match(import.meta.resolve("rn-resizable-panels"), /dist\\/web\\/index\\.js$/);
       assert.match(require.resolve("rn-resizable-panels"), /dist\\/web-cjs\\/index\\.cjs$/);
       assert.deepEqual(Object.keys(panel).sort(), ${JSON.stringify(provenance.exports.values.slice().sort())});
       assert.deepEqual(Object.keys(commonJS).sort(), Object.keys(panel).sort());
@@ -177,9 +210,124 @@ test("a clean consumer resolves the packed entrypoints and type declarations", (
   }
 });
 
+test("a locked native consumer resolves the packed declarations without React DOM", (context) => {
+  if (!existsSync(join(publicPackage, "dist/native/index.js"))) {
+    context.skip("This build only includes web output");
+    return;
+  }
+
+  const directory = mkdtempSync(
+    join(tmpdir(), "rn-resizable-panels-native-consumer-")
+  );
+  try {
+    run("pnpm", ["pack", "--pack-destination", directory], publicPackage);
+    const lock = parse(
+      readFileSync(join(workspace, "pnpm-lock.yaml"), "utf8")
+    ) as {
+      importers: Record<
+        string,
+        {
+          devDependencies: Record<
+            string,
+            { specifier: string; version: string }
+          >;
+        }
+      >;
+    };
+    const tools =
+      lock.importers["packages/com/leonsilicon/rn-resizable-panels/build"]
+        .devDependencies;
+    const references = (names: string[]) =>
+      Object.fromEntries(names.map((name) => [name, tools[name]]));
+    const dependencies = references(["react", "react-native"]);
+    const devDependencies = references(["@types/react", "typescript"]);
+    const specifiers = (entries: Record<string, { specifier: string }>) =>
+      Object.fromEntries(
+        Object.entries(entries).map(([name, reference]) => [
+          name,
+          reference.specifier
+        ])
+      );
+    writeFileSync(
+      join(directory, "pnpm-lock.yaml"),
+      stringify({
+        ...lock,
+        importers: { ".": { dependencies, devDependencies } }
+      })
+    );
+    writeFileSync(
+      join(directory, "package.json"),
+      JSON.stringify({
+        name: "resizable-panels-native-consumer",
+        private: true,
+        type: "module",
+        packageManager: "pnpm@10.34.9",
+        dependencies: specifiers(dependencies),
+        devDependencies: specifiers(devDependencies)
+      })
+    );
+    run(
+      "pnpm",
+      ["install", "--frozen-lockfile", "--offline", "--ignore-scripts"],
+      directory
+    );
+    run(
+      "pnpm",
+      ["add", `./${archive}`, "--offline", "--ignore-scripts"],
+      directory
+    );
+    assert.equal(existsSync(join(directory, "node_modules/react-dom")), false);
+    writeFileSync(
+      join(directory, "consumer.tsx"),
+      `
+      import { Text } from "react-native";
+      import { Cell, Grid, Group, Panel, Separator, Workspace, type WorkspaceProps } from "rn-resizable-panels";
+      export const components = { Cell, Grid, Group, Panel, Separator, Workspace };
+      export type Props = WorkspaceProps;
+      export const example = <Group style={{ flex: 1 }}>
+        <Panel><Text>Left</Text></Panel>
+        <Separator />
+        <Panel><Text>Right</Text></Panel>
+      </Group>;
+    `
+    );
+    const flags = [
+      "exec",
+      "tsc",
+      "--strict",
+      "--noEmit",
+      "--target",
+      "es2022",
+      "--lib",
+      "es2022",
+      "--jsx",
+      "react-jsx",
+      "--types",
+      "react",
+      "--module",
+      "ESNext",
+      "--moduleResolution",
+      "bundler",
+      "--customConditions",
+      "react-native",
+      "consumer.tsx"
+    ];
+    run("pnpm", [...flags, "--skipLibCheck"], directory);
+    const files = run(
+      "pnpm",
+      [...flags, "--listFilesOnly"],
+      directory
+    ).replaceAll("\\", "/");
+    assert.match(files, /dist\/native\/types\/index\.d\.ts/);
+    assert.doesNotMatch(files, /lib\.dom\.d\.ts|dist\/web\/types/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 function run(command: string, args: string[], cwd: string) {
   try {
-    execFileSync(command, args, { cwd, encoding: "utf8" });
+    return execFileSync(command, args, { cwd, encoding: "utf8" });
   } catch (error) {
     const result = error as { stdout?: string; stderr?: string };
     throw new Error(

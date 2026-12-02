@@ -47,12 +47,15 @@ Use the full build when preparing the public tarball.
 `pnpm port:test-package` installs the current tarball into an isolated
 consumer using the versions already available in the frozen workspace
 store. It checks server rendering, CommonJS and ESM export identity, browser
-resolution, and Node16, NodeNext and bundler declarations.
+resolution, and Node16, NodeNext and bundler declarations. A full build also
+checks an isolated React Native consumer with the locked dependencies and
+ES2022 declarations.
 
 The npm root export checks `react-native`, `react-server`, `browser`, `import`,
 `require` and `default` in that order. Native types use the `react-native`
-custom TypeScript condition. Node ESM exports refer to the same runtime
-values as CommonJS, which preserves shared contexts in Node. React Server
-Components and browsers select the same ESM client boundary. The generated
-provenance records the pin,
-tool versions, condition targets and value and type exports in source order.
+custom TypeScript condition. React Server Components, browsers and generic
+ESM imports select one client boundary over the CommonJS web implementation.
+This keeps component contexts shared when frameworks mix condition sets
+or module formats. The generated provenance records the pin,
+tool versions, build targets, hashes for the staged native changes, and value
+and type exports in source order.

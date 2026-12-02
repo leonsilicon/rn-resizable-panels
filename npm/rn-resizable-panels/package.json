@@ -30,7 +30,7 @@
       },
       "import": {
         "types": "./dist/web/types/index.d.ts",
-        "default": "./dist/web/index.node.js"
+        "default": "./dist/web/index.js"
       },
       "require": {
         "types": "./dist/web-cjs/types/index.d.ts",

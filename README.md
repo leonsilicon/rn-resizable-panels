@@ -2,6 +2,16 @@
 
 `react-resizable-panels`: React components for resizable layouts: panel groups, grids, and workspaces of tabsets that users can rearrange by dragging tabs.
 
+## React Native fork
+
+`rn-resizable-panels` is a React Native and web port of Brian Vaughn's
+MIT-licensed React Resizable Panels. The build uses the source at
+[upstream 4.27.0 revision afcd60a](https://github.com/bvaughn/react-resizable-panels/tree/afcd60a8f3e0b96acb046a5a11a40f8e0e028911).
+
+See the [package guide](npm/rn-resizable-panels/README.md) and the
+[pinned build instructions](packages/com/leonsilicon/rn-resizable-panels/build/README.md).
+The original web documentation follows.
+
 ## Support
 
 If you like this project there are several ways to support it:

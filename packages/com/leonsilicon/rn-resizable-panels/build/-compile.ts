@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { build, type BuildOptions } from "esbuild";
 import ts from "typescript";
@@ -50,6 +51,7 @@ export async function compile(
   const entry = join(root, "index.ts");
   const destination = join(output, platform);
   const native = platform === "native";
+  const commonJS = join(output, "web-cjs");
   writeTypes(entry, root, join(destination, "types"), native);
   const bundle = {
     absWorkingDir: snapshot,
@@ -63,23 +65,17 @@ export async function compile(
     tsconfigRaw: { compilerOptions: { useDefineForClassFields: true } },
     metafile: true
   } satisfies BuildOptions;
+  const runtime = native
+    ? join(destination, "index.js")
+    : join(commonJS, "index.cjs");
   const result = await build({
     ...bundle,
-    platform: native ? "neutral" : "browser",
-    define: native ? undefined : { "process.env.NODE_ENV": '"production"' },
-    conditions: native ? ["react-native"] : ["browser"],
-    format: "esm",
-    outfile: join(destination, "index.js")
+    platform: native ? "neutral" : "node",
+    conditions: native ? ["react-native"] : undefined,
+    format: native ? "esm" : "cjs",
+    outfile: runtime
   });
   const [metadata] = Object.values(result.metafile.outputs);
-  if (
-    metadata.exports.slice().sort().join() !==
-    names.values.slice().sort().join()
-  ) {
-    throw new Error(
-      `Unexpected ${platform} runtime exports: ${metadata.exports.join(", ")}`
-    );
-  }
   const external = native
     ? new Set(["react", "react/jsx-runtime", "react-native"])
     : new Set(["react", "react/jsx-runtime", "react-dom"]);
@@ -88,22 +84,23 @@ export async function compile(
       throw new Error(`Unexpected ${platform} runtime import ${imported.path}`);
     }
   }
+  const exported = native
+    ? metadata.exports
+    : Object.keys(createRequire(import.meta.url)(runtime));
+  if (exported.slice().sort().join() !== names.values.slice().sort().join()) {
+    throw new Error(
+      `Unexpected ${platform} runtime exports: ${exported.join(", ")}`
+    );
+  }
 
   if (native) return;
 
-  const commonJS = join(output, "web-cjs");
-  await build({
-    ...bundle,
-    platform: "node",
-    format: "cjs",
-    outfile: join(commonJS, "index.cjs")
-  });
   cpSync(join(destination, "types"), join(commonJS, "types"), {
     recursive: true
   });
   writeFileSync(join(commonJS, "package.json"), '{"type":"commonjs"}\n');
   writeFileSync(
-    join(destination, "index.node.js"),
+    join(destination, "index.js"),
     [
       '"use client";',
       'import library from "../web-cjs/index.cjs";',
