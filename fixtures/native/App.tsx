@@ -10,17 +10,22 @@ import {
   Cell,
   Grid,
   Gridline,
+  Group,
+  Panel,
+  Separator,
   TabsetCollapseButton,
   TabsetDragHandle,
   TabsetMaximizeButton,
   Workspace,
   useDefaultGridLayout,
+  useDefaultLayout,
   useGridRef,
   useIsResizing,
   useParentTab,
   usePopoutWindows,
   useWorkspaceRef,
   type GridLayout,
+  type Layout,
   type WorkspaceModelInput
 } from "rn-resizable-panels";
 
@@ -33,6 +38,73 @@ const adapter = {
     storage.set(key, value);
   }
 };
+
+function FlexCase() {
+  const [seed, remount] = useState(0);
+  return (
+    <>
+      <Pressable onPress={() => remount((n) => n + 1)} style={button}>
+        <Text>Restore flex layout</Text>
+      </Pressable>
+      <FlexScenario key={seed} />
+    </>
+  );
+}
+
+function FlexScenario() {
+  const persisted = useDefaultLayout({
+    id: "fixture-flex",
+    storage: adapter,
+    onlySaveAfterUserInteractions: true
+  });
+  const [layout, setLayout] = useState<Layout>();
+  const [changes, reportChange] = useState(0);
+  const [completion, setCompletion] = useState("initial");
+  return (
+    <>
+      <Text testID="flex-layout">
+        {layout
+          ? `Panel percentages ${layout.primary.toFixed(3)} ${layout.secondary.toFixed(3)}`
+          : "Measuring flex"}
+      </Text>
+      <Text testID="flex-changes">{`Flex layout changes ${changes}`}</Text>
+      <Text testID="flex-completion">{completion}</Text>
+      <Group
+        id="example-flex"
+        orientation="horizontal"
+        defaultLayout={persisted.defaultLayout}
+        onLayoutChange={(next) => {
+          setLayout(next);
+          reportChange((count) => count + 1);
+        }}
+        onLayoutChanged={(next, meta) => {
+          persisted.onLayoutChanged(next, meta);
+          setCompletion(
+            meta.isUserInteraction ? "user flex resize" : "flex layout applied"
+          );
+        }}
+        style={{ flex: 1 }}
+      >
+        <Panel
+          id="primary"
+          defaultSize="33.333%"
+          minSize="20%"
+          style={{ backgroundColor: "#d9eafa" }}
+        >
+          <Text>Primary</Text>
+        </Panel>
+        <Separator
+          id="flex-divider"
+          accessibilityLabel="Resize flex panels"
+          style={{ width: 7, backgroundColor: "#68758c" }}
+        />
+        <Panel id="secondary" style={{ backgroundColor: "#edebf9" }}>
+          <Text>Secondary</Text>
+        </Panel>
+      </Group>
+    </>
+  );
+}
 
 function GridCase() {
   const [seed, remount] = useState(0);
@@ -300,19 +372,30 @@ function WorkspaceCase() {
 }
 
 export function App() {
-  const [scene, setScene] = useState<"grid" | "workspace">("grid");
+  const [scene, setScene] = useState<"flex" | "grid" | "workspace">("grid");
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
       <View style={{ flex: 1, padding: 10, gap: 8 }}>
         <View style={row}>
-          <Pressable onPress={() => setScene("grid")} style={button}>
-            <Text>Grid scenarios</Text>
-          </Pressable>
-          <Pressable onPress={() => setScene("workspace")} style={button}>
-            <Text>Workspace scenarios</Text>
-          </Pressable>
+          {scene !== "flex" && (
+            <Pressable onPress={() => setScene("flex")} style={button}>
+              <Text>Flex scenarios</Text>
+            </Pressable>
+          )}
+          {scene !== "grid" && (
+            <Pressable onPress={() => setScene("grid")} style={button}>
+              <Text>Grid scenarios</Text>
+            </Pressable>
+          )}
+          {scene !== "workspace" && (
+            <Pressable onPress={() => setScene("workspace")} style={button}>
+              <Text>Workspace scenarios</Text>
+            </Pressable>
+          )}
         </View>
-        {scene === "grid" ? <GridCase /> : <WorkspaceCase />}
+        {scene === "flex" && <FlexCase />}
+        {scene === "grid" && <GridCase />}
+        {scene === "workspace" && <WorkspaceCase />}
       </View>
     </SafeAreaView>
   );

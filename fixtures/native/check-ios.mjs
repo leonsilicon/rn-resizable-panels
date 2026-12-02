@@ -45,12 +45,20 @@ function gridLayout(nodes) {
   return layout.slice(1).map(Number);
 }
 
+function flexLayout(nodes) {
+  const label = find(nodes, "identifier", "flex-layout").label;
+  const layout = label.match(/^Panel percentages (\d+\.\d+) (\d+\.\d+)$/);
+  assert.ok(layout, `Got ${label}`);
+  return layout.slice(1).map(Number);
+}
+
 try {
   let nodes = snapshot("Initial Grid");
   const initial = gridLayout(nodes);
   assert.deepEqual(initial, [35, 65, 50, 50]);
   assert.ok(
-    find(nodes, "label", "Resize columns").actions.includes("increment")
+    find(nodes, "label", "Resize columns").actions?.includes("increment"),
+    "Grid column resize accessibility action was not observed"
   );
   find(nodes, "label", "Resize rows");
   const upper = bounds(nodes, "grid-cell-a");
@@ -109,7 +117,10 @@ try {
   );
   const selectedTab = find(nodes, "identifier", "workspace-tab-alpha");
   assert.equal(selectedTab.selected, true);
-  assert.ok(selectedTab.actions.includes("close"));
+  assert.ok(
+    selectedTab.actions?.includes("close"),
+    "Workspace tab close accessibility action was not observed"
+  );
   const gamma = bounds(nodes, "workspace-tab-gamma");
   pan(
     selectedTab.rect.x + selectedTab.rect.width / 3,
@@ -192,6 +203,39 @@ try {
   nodes = snapshot("Native popout docks to Workspace");
   assert.ok(
     nodes.some((node) => node.label?.match(/^Popout in (left|right)$/))
+  );
+
+  press(nodes, "Flex scenarios");
+  nodes = snapshot("Initial Flex");
+  const initialFlex = flexLayout(nodes);
+  assert.deepEqual(initialFlex, [33.333, 66.667]);
+  const flexSeparator = find(nodes, "label", "Resize flex panels");
+  assert.ok(
+    flexSeparator.actions?.includes("increment"),
+    "Flex separator accessibility action was not observed"
+  );
+  const divider = flexSeparator.rect;
+  const initialChanges = Number(
+    find(nodes, "identifier", "flex-changes").label.split(" ").at(-1)
+  );
+  pan(divider.x + divider.width / 2, divider.y + divider.height / 2, 70, 0);
+  nodes = snapshot("Flex separator resized");
+  const movedFlex = flexLayout(nodes);
+  assert.ok(movedFlex[0] > initialFlex[0] && movedFlex[1] < initialFlex[1]);
+  assert.ok(
+    Number(find(nodes, "identifier", "flex-changes").label.split(" ").at(-1)) >
+      initialChanges
+  );
+  assert.equal(
+    find(nodes, "identifier", "flex-completion").label,
+    "user flex resize"
+  );
+  press(nodes, "Restore flex layout");
+  nodes = snapshot("Persisted Flex");
+  assert.deepEqual(flexLayout(nodes), movedFlex);
+  assert.equal(
+    find(nodes, "identifier", "flex-completion").label,
+    "flex layout applied"
   );
 } finally {
   if (process.env.RN_PANELS_QA_REPORT) {

@@ -312,7 +312,7 @@ test("a locked native consumer resolves the packed declarations without React DO
       "react-native",
       "consumer.tsx"
     ];
-    run("pnpm", [...flags, "--skipLibCheck"], directory);
+    run("pnpm", flags, directory);
     const files = run(
       "pnpm",
       [...flags, "--listFilesOnly"],

@@ -6,3 +6,4 @@
 src/routes/examples/*.html
 
 integrations/next/.next
+packages/com/leonsilicon/rn-resizable-panels/harness/pinned-cases.json

@@ -1,4 +1,4 @@
-# Native Grid and Workspace fixture
+# Native Flex, Grid, and Workspace fixture
 
 This Expo app imports the contents of the package tarball via the public `rn-resizable-panels` entry. Prepare a fresh directory so Expo's generated iOS project and package installation stay outside the source checkout.
 
@@ -16,10 +16,11 @@ The fixture's Expo config plugin gives the generated iOS app a UIKit scene on iO
 
 Use the simulator and agent-device state directory reported by Stim. Record the accessibility tree with `agent-device snapshot -i --actions` and use a coordinate swipe or `agent-device gesture drag` for native touch interactions. The scene updates observable labels from the actual package callbacks.
 
-After opening `com.leonsilicon.resizable-panels-qa` with agent-device on the simulator Stim reported, run `node fixtures/native/check-ios.mjs` from the fork. The script checks Grid intersection drag, layout restore, spanning cells, state-preserving docking, reordering, split resize, floating move and resize, and native popout close-to-dock. Set `RN_PANELS_QA_REPORT` to write the resulting accessibility snapshots to a JSON file.
+After opening `com.leonsilicon.resizable-panels-qa` with agent-device on the simulator Stim reported, run `node fixtures/native/check-ios.mjs` from the fork. The script checks Flex drag and layout restoration, Grid intersection drag, layout restore, spanning cells, state-preserving docking, reordering, split resize, floating move and resize, and native popout close-to-dock. Set `RN_PANELS_QA_REPORT` to write the resulting accessibility snapshots to a JSON file.
 
 | Pinned scenario                                               | Native assertion                                                                                                                                                                        |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flex group resize and layout persistence                      | Drag the divider, observe a live layout change and user completion callback, then remount the Group and confirm that the persisted percentages are restored.                            |
 | Grid integration, initial row sizes and column snap           | Rows start at 50/50 and the columns snap to 35/65. The bottom cell spans both columns.                                                                                                  |
 | Grid integration, column and row resize                       | Drag the upper vertical gridline and the horizontal gridline separately. Their corresponding track percentages change and the completion label reports a user resize.                   |
 | Grid integration, intersecting gridlines                      | Drag where the explicit handles meet. Both sets of percentages change.                                                                                                                  |
