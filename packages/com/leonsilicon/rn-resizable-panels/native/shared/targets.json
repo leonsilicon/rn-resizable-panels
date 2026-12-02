@@ -1,0 +1,34 @@
+{
+  "targets": [
+    "lib/global/dom/calculateAvailableAxisSize.ts",
+    "lib/global/dom/calculateHitRegions.ts",
+    "lib/global/dom/getClientScale.ts",
+    "lib/global/event-handlers/onDocumentKeyDown.ts",
+    "lib/global/mountAxis.ts",
+    "lib/global/mutable-state/interactions.ts",
+    "lib/global/mutable-state/types.ts",
+    "lib/global/styles/sizeStyleToPixels.ts",
+    "lib/global/types.ts",
+    "lib/global/utils/abortActivePointerResize.ts",
+    "lib/global/utils/calculateResizePreviews.ts",
+    "lib/global/utils/completeActivePointerResize.ts",
+    "lib/global/utils/expandHitTarget.ts",
+    "lib/global/utils/findSeparatorAxis.ts",
+    "lib/global/utils/getDistanceBetweenPointAndRect.ts",
+    "lib/global/utils/getImperativeItemMethods.ts",
+    "lib/global/utils/isActivePointerEvent.ts",
+    "lib/global/utils/isCoarsePointer.ts",
+    "lib/global/utils/notifyItemOnResize.ts",
+    "lib/global/utils/updateActiveHitRegion.ts",
+    "lib/shared/components/ResizeSeparator.tsx",
+    "lib/shared/hooks/useIsLayoutPending.ts",
+    "lib/shared/hooks/useIsomorphicLayoutEffect.ts"
+  ],
+  "overlays": {
+    "lib/native/layout.ts": "@overlay/lib/native/layout.ts",
+    "lib/native/input.ts": "@overlay/lib/native/input.ts",
+    "lib/native/resizeResponder.ts": "@overlay/lib/native/resizeResponder.ts",
+    "lib/native/separatorAccessibility.ts": "@overlay/lib/native/separatorAccessibility.ts",
+    "lib/native/storage.ts": "@overlay/lib/native/storage.ts"
+  }
+}

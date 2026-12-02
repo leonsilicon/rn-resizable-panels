@@ -1,0 +1,22 @@
+{
+  "name": "@-/com.leonsilicon.rn-resizable-panels.native.flex",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#test-view": "./test-view.mjs",
+    "#transform": "./transform.ts"
+  },
+  "exports": {
+    ".": "./+.ts"
+  },
+  "scripts": {
+    "test": "node --conditions=react-native --test ./flex.node-test.mjs"
+  },
+  "devDependencies": {
+    "@codemod.com/jssg-types": "1.6.3",
+    "jsdom": "^26.1.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

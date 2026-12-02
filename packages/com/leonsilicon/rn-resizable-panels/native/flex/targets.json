@@ -1,0 +1,14 @@
+{
+  "targets": [
+    "lib/flex/components/Group.tsx",
+    "lib/flex/components/Panel.tsx",
+    "lib/flex/components/ResizePreview.tsx",
+    "lib/flex/components/SeparatorClone.tsx",
+    "lib/flex/components/SeparatorOverlayRenderer.tsx",
+    "lib/flex/hooks/useDefaultLayout.ts",
+    "lib/flex/types.ts"
+  ],
+  "overlays": {
+    "lib/native/flexLayout.tsx": "@overlay/lib/native/flexLayout.tsx"
+  }
+}
